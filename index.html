@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة السنتر التعليمي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        body { font-family: 'Cairo', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .glass-effect { backdrop-filter: blur(10px); background: rgba(255,255,255,0.9); }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .btn-primary:hover { background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%); }
+        .sidebar-item { transition: all 0.2s ease; }
+        .sidebar-item:hover { background: rgba(255,255,255,0.1); transform: translateX(5px); }
+        .table-row { transition: all 0.2s ease; }
+        .table-row:hover { background: rgba(59, 130, 246, 0.05); }
+        .modal-backdrop { backdrop-filter: blur(5px); }
+        .success-badge { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .danger-badge { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .warning-badge { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .chat-bubble { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .video-card { position: relative; overflow: hidden; }
+        .video-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(45deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)); z-index: 1; }
+        .exam-timer { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        
+        /* أنماط جديدة للإحصائيات */
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .stat-title {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        /* أنماط جديدة للحضور والغياب */
+        .attendance-status {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .attendance-btn {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .attendance-btn:hover {
+            transform: translateY(-2px);
+        }
+        .attendance-btn.active {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+            border-color: white;
+        }
+        .present-btn {
+            background-color: #10B981;
+            color: white;
+        }
+        .absent-btn {
+            background-color: #EF4444;
+            color: white;
+        }
+        .late-btn {
+            background-color: #F59E0B;
+            color: white;
+        }
+        
+        /* أنماط للجدول */
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .attendance-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: right;
+        }
+        .attendance-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .attendance-table tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        /* أحجام الخطوط للجوال */
+        @media (max-width: 768px) {
+            .stat-number { font-size: 2rem; }
+            .stats-card { padding: 1rem; }
+        }
+        .warning-badge {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.warning-badge:hover {
+    background: linear-gradient(135deg, #e6900a 0%, #c46b05 100%);
+    transform: translateY(-1px);
+}
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+        <div class="glass-effect rounded-3xl shadow-2xl p-8 w-full max-w-md card-hover">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <span class="text-3xl">🎓</span>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">نظام إدارة السنتر</h1>
+                <p class="text-gray-600">مرحباً بك في منصة التعلم الإلكتروني</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">اسم المستخدم</label>
+                    <input type="text" id="username" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">كلمة المرور</label>
+                    <input type="password" id="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                </div>
+                <button type="submit" class="w-full btn-primary text-white py-3 rounded-xl hover:shadow-lg transition duration-300 font-medium transform hover:scale-105">
+                    تسجيل الدخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="glass-effect shadow-xl border-b border-white/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center ml-4 shadow-lg">
+                            <span class="text-white text-xl">🎓</span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">نظام إدارة السنتر</h1>
+                            <span id="userRole" class="px-4 py-1 btn-primary text-white rounded-full text-sm font-medium shadow-md"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <div class="text-left">
+                            <span id="userName" class="text-gray-800 font-semibold block"></span>
+                            <span class="text-gray-500 text-sm">مرحباً بك</span>
+                        </div>
+                        <button onclick="logout()" class="danger-badge text-white px-6 py-2 rounded-xl hover:shadow-lg transition duration-300 transform hover:scale-105">
+                            تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex">
+            <!-- Sidebar -->
+            <nav class="gradient-bg text-white w-72 min-h-screen p-6 shadow-2xl">
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-white/90 mb-4">القائمة الرئيسية</h3>
+                </div>
+                <ul class="space-y-3" id="sidebarMenu">
+                    <!-- Menu items will be populated based on role -->
+                </ul>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-6">
+                <!-- Students Management (Admin Only) -->
+                <div id="studentsSection" class="hidden fade-in">
+                    <div class="glass-effect rounded-2xl shadow-2xl p-8 card-hover">
+                        <div class="flex justify-between items-center mb-8">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center ml-4">
+                                    <span class="text-white text-xl">👥</span>
+                                </div>
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-800">إدارة الطلاب</h2>
+                                    <p class="text-gray-600">إضافة وإدارة بيانات الطلاب</p>
+                                </div>
+                            </div>
+                            <button onclick="showAddStudentModal()" class="btn-primary text-white px-6 py-3 rounded-xl hover:shadow-lg transition duration-300 transform hover:scale-105 flex items-center">
+                                <span class="ml-2">➕</span>
+                                إضافة طالب جديد
+                            </button>
+                        </div>
+                        
+                        <!-- إحصائيات الطلاب -->
+                        <div class="stats-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <div class="stats-card">
+                                <div class="stat-number" id="totalStudents">0</div>
+                                <div class="stat-title">إجمالي الطلاب</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="stat-number" id="selectedGradeStudents">0</div>
+                                <div class="stat-title" id="selectedGradeTitle">الطلاب في الصف المحدد</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="stat-number" id="totalExams">0</div>
+                                <div class="stat-title">إجمالي الامتحانات</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="stat-number" id="todayAttendance">0%</div>
+                                <div class="stat-title">نسبة الحضور اليوم</div>
+                            </div>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 card-hover">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-bold text-gray-800">فلترة الطلاب</h3>
+                                <button onclick="resetFilters()" class="text-blue-600 hover:text-blue-800 font-medium">
+                                    إعادة تعيين
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <input type="text" id="nameFilter" onkeyup="filterStudents()" placeholder="البحث بالاسم..." class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <select id="gradeFilter" onchange="filterStudents(); updateStatistics();" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="">جميع الصفوف</option>
+                                </select>
+                                <input type="text" id="phoneFilter" onkeyup="filterStudents()" placeholder="البحث برقم الهاتف..." class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto bg-white rounded-xl shadow-lg">
+                            <table class="w-full table-auto">
+                                <thead class="gradient-bg text-white">
+                                    <tr>
+                                        <th class="px-6 py-4 text-right text-sm font-semibold">👤 الاسم</th>
+                                        <th class="px-6 py-4 text-right text-sm font-semibold">📱 رقم الطالب</th>
+                                        <th class="px-6 py-4 text-right text-sm font-semibold">📞 رقم ولي الأمر</th>
+                                        <th class="px-6 py-4 text-right text-sm font-semibold">🎓 الصف</th>
+                                        <th class="px-6 py-4 text-right text-sm font-semibold">⚙️ الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTable" class="divide-y divide-gray-100">
+                                    <!-- Students will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Section (Admin Only) -->
+                <div id="attendanceSection" class="hidden fade-in">
+                    <div class="glass-effect rounded-2xl shadow-2xl p-8 card-hover">
+                        <div class="flex justify-between items-center mb-8">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center ml-4">
+                                    <span class="text-white text-xl">📋</span>
+                                </div>
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-800">الحضور والغياب</h2>
+                                    <p class="text-gray-600">تسجيل ومتابعة حضور الطلاب</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Date Selection -->
+                        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 card-hover">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">التاريخ</label>
+                                    <input type="date" id="attendanceDate" onchange="loadAttendanceForDate()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">الصف</label>
+                                    <select id="attendanceGrade" onchange="loadAttendanceForDate()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <option value="">جميع الصفوف</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-end">
+                                    <button onclick="saveAttendance()" class="w-full success-badge text-white px-6 py-2 rounded-lg hover:shadow-lg transition duration-300 transform hover:scale-105 font-medium">
+                                        💾 حفظ الحضور
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Attendance Table -->
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="attendance-table">
+                                    <thead>
+                                        <tr>
+                                            <th>👤 الطالب</th>
+                                            <th>🎓 الصف</th>
+                                            <th>📞 رقم الهاتف</th>
+                                            <th>📊 الحالة</th>
+                                            <th>📝 ملاحظات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendanceTable" class="divide-y divide-gray-100">
+                                        <!-- Attendance will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- أزرار إجراءات الحضور -->
+                        <div class="flex justify-between items-center mt-6">
+                            <button onclick="saveAttendance()" class="success-badge text-white px-6 py-3 rounded-xl hover:shadow-lg transition duration-300 transform hover:scale-105 font-medium">
+                                💾 حفظ الحضور
+                            </button>
+                            <button onclick="sendAttendanceReport()" class="bg-green-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transition duration-300 transform hover:scale-105 font-medium">
+                                📱 إرسال تقرير الواتساب
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exams Section -->
+                <div id="examsSection" class="hidden fade-in">
+                    <div class="glass-effect rounded-2xl shadow-2xl p-8 card-hover">
+                        <div class="flex justify-between items-center mb-8">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center ml-4">
+                                    <span class="text-white text-xl">📝</span>
+                                </div>
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-800">الامتحانات</h2>
+                                    <p class="text-gray-600" id="examsSectionDesc">الامتحانات المتاحة لصفك</p>
+                                </div>
+                            </div>
+                            <button id="addExamBtn" onclick="showAddExamModal()" class="hidden btn-primary text-white px-6 py-3 rounded-xl hover:shadow-lg transition duration-300 transform hover:scale-105 flex items-center">
+                                <span class="ml-2">➕</span>
+                                إضافة امتحان جديد
+                            </button>
+                        </div>
+                        
+                        <div id="examsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Exams will be populated here -->
+                        </div>
+
+                        <!-- Exam Results (Admin Only) -->
+                        <div id="examResults" class="hidden mt-8 bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">نتائج الامتحانات</h3>
+                            <div class="flex justify-between items-center mb-4">
+                                <div>
+                                    <select id="examResultsFilter" onchange="loadExamResults()" class="px-4 py-2 border border-gray-300 rounded-lg">
+                                        <option value="">جميع الامتحانات</option>
+                                    </select>
+                                </div>
+                                <button onclick="sendExamResultsReport()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:shadow-lg">
+                                    📱 إرسال تقرير النتائج
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full table-auto">
+                                    <thead class="bg-gray-100">
+                                        <tr>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">الطالب</th>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">الامتحان</th>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">المادة</th>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">الدرجة</th>
+                                            <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700">التاريخ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="examResultsTable" class="divide-y divide-gray-200">
+                                        <!-- Results will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+
+                <!-- Homework Section -->
+                <div id="homeworkSection" class="hidden fade-in">
+                    <div class="glass-effect rounded-2xl shadow-2xl p-8 card-hover">
+                        <div class="flex justify-between items-center mb-8">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center ml-4">
+                                    <span class="text-white text-xl">📚</span>
+                                </div>
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-800">الواجبات</h2>
+                                    <p class="text-gray-600">واجباتك المدرسية</p>
+                                </div>
+                            </div>
+                            <button id="addHomeworkBtn" onclick="showAddHomeworkModal()" class="hidden btn-primary text-white px-6 py-3 rounded-xl hover:shadow-lg transition duration-300 transform hover:scale-105 flex items-center">
+                                <span class="ml-2">➕</span>
+                                إضافة واجب جديد
+                            </button>
+                        </div>
+                        
+                        <div id="homeworkList" class="space-y-6">
+                            <!-- Homework will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Videos Section -->
+                <div id="videosSection" class="hidden fade-in">
+                    <div class="glass-effect rounded-2xl shadow-2xl p-8 card-hover">
+                        <div class="flex justify-between items-center mb-8">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center ml-4">
+                                    <span class="text-white text-xl">🎥</span>
+                                </div>
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-800">الفيديوهات التعليمية</h2>
+                                    <p class="text-gray-600">مكتبة الفيديوهات التعليمية</p>
+                                </div>
+                            </div>
+                            <button id="addVideoBtn" onclick="showAddVideoModal()" class="hidden btn-primary text-white px-6 py-3 rounded-xl hover:shadow-lg transition duration-300 transform hover:scale-105 flex items-center">
+                                <span class="ml-2">➕</span>
+                                رفع فيديو جديد
+                            </button>
+                        </div>
+                        
+                        <div id="videosList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Videos will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section (Admin Only) -->
+                <div id="settingsSection" class="hidden fade-in">
+                    <div class="glass-effect rounded-2xl shadow-2xl p-8 card-hover">
+                        <div class="flex items-center mb-8">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center ml-4">
+                                <span class="text-white text-xl">⚙️</span>
+                            </div>
+                            <div>
+                                <h2 class="text-3xl font-bold text-gray-800">الإعدادات</h2>
+                                <p class="text-gray-600">إدارة النظام والمستخدمين</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <!-- Add Users -->
+                            <div class="bg-white rounded-xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4">إضافة مستخدم جديد</h3>
+                                <form onsubmit="addUser(event)">
+                                    <div class="space-y-4">
+                                        <input type="text" id="newUserName" placeholder="اسم الطالب" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                        <input type="text" id="newUsername" placeholder="اسم المستخدم" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                        <input type="password" id="newPassword" placeholder="كلمة المرور" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                        <input type="tel" id="newUserPhone" placeholder="رقم الهاتف" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                        <input type="tel" id="newParentPhone" placeholder="رقم ولي الأمر" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                        <select id="newUserGrade" class="w-full px-4 py-2 border border-gray-300 rounded-lg" required>
+                                            <option value="">اختر الصف</option>
+                                        </select>
+                                        <button type="submit" class="w-full success-badge text-white py-2 rounded-lg hover:shadow-lg transition duration-300">
+                                            إضافة المستخدم
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Users List -->
+                            <div class="bg-white rounded-xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4">المستخدمين المسجلين</h3>
+                                <div id="usersList" class="space-y-3 max-h-96 overflow-y-auto">
+                                    <!-- Users will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div id="chatbot" class="fixed bottom-6 left-6 z-50">
+        <div id="chatToggle" onclick="toggleChat()" class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center cursor-pointer shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-110">
+            <span class="text-white text-2xl">🤖</span>
+        </div>
+        
+        <div id="chatWindow" class="hidden absolute bottom-20 left-0 w-80 h-96 bg-white rounded-2xl shadow-2xl border border-gray-200">
+            <div class="gradient-bg text-white p-4 rounded-t-2xl">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold">المساعد التعليمي الذكي</h3>
+                        <p class="text-xs text-white/80">اسأل أي سؤال دراسي!</p>
+                    </div>
+                    <button onclick="toggleChat()" class="text-white hover:text-gray-200">✕</button>
+                </div>
+            </div>
+            <div id="chatMessages" class="h-64 overflow-y-auto p-4 space-y-3">
+                <div class="chat-bubble bg-gray-100 p-3 rounded-lg">
+                    <p class="text-sm">مرحباً! أنا مساعدك التعليمي الذكي 🤖<br>
+                    يمكنني مساعدتك في:<br>
+                    📚 الرياضيات والفيزياء والكيمياء<br>
+                    💡 شرح المفاهيم العلمية<br>
+                    📝 نصائح المذاكرة والامتحانات<br>
+                    🧮 حل العمليات الحسابية<br><br>
+                    اسأل أي سؤال دراسي!</p>
+                </div>
+            </div>
+            <div class="p-4 border-t">
+                <div class="flex space-x-2 space-x-reverse">
+                    <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" onkeypress="handleChatKeyPress(event)">
+                    <button onclick="sendMessage()" class="btn-primary text-white px-4 py-2 rounded-lg text-sm">إرسال</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+        <div class="glass-effect rounded-2xl p-8 w-full max-w-md card-hover shadow-2xl">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">إضافة طالب جديد</h3>
+            <form onsubmit="addStudent(event)">
+                <div class="space-y-4">
+                    <input type="text" id="studentName" placeholder="اسم الطالب" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <input type="tel" id="studentPhone" placeholder="رقم الطالب" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <input type="tel" id="parentPhone" placeholder="رقم ولي الأمر" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <select id="studentGrade" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                        <option value="">اختر الصف</option>
+                    </select>
+                    <div class="flex space-x-4 space-x-reverse">
+                        <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">إضافة</button>
+                        <button type="button" onclick="closeModal('addStudentModal')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">إلغاء</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Student Modal -->
+<div id="editStudentModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+    <div class="glass-effect rounded-2xl p-8 w-full max-w-md card-hover shadow-2xl">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">تعديل بيانات الطالب</h3>
+        <form onsubmit="updateStudent(event)">
+            <input type="hidden" id="editStudentId">
+            <div class="space-y-4">
+                <input type="text" id="editStudentName" placeholder="اسم الطالب" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <input type="tel" id="editStudentPhone" placeholder="رقم الطالب" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <input type="tel" id="editParentPhone" placeholder="رقم ولي الأمر" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <select id="editStudentGrade" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <option value="">اختر الصف</option>
+                </select>
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">تحديث</button>
+                    <button type="button" onclick="closeModal('editStudentModal')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">إلغاء</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <!-- Exam Modal -->
+    <div id="examModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+        <div class="glass-effect rounded-2xl p-8 w-full max-w-4xl card-hover shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="text-center mb-6">
+                <h3 id="examTitle" class="text-2xl font-bold text-gray-800"></h3>
+                <p id="examSubject" class="text-gray-600"></p>
+                <div id="examTimer" class="exam-timer text-lg font-bold text-red-600 mt-2"></div>
+            </div>
+            
+            <div id="examQuestions" class="space-y-6">
+                <!-- Questions will be populated here -->
+            </div>
+            
+            <div class="flex justify-center mt-8">
+                <button onclick="submitExam()" class="success-badge text-white px-8 py-3 rounded-xl font-medium">تسليم الامتحان</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Exam Modal (Admin) -->
+    <div id="addExamModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+        <div class="glass-effect rounded-2xl p-8 w-full max-w-2xl card-hover shadow-2xl max-h-[90vh] overflow-y-auto">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">إضافة امتحان جديد</h3>
+            <form onsubmit="createExam(event)">
+                <div class="space-y-4">
+                    <input type="text" id="examName" placeholder="اسم الامتحان" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <input type="text" id="examSubjectInput" placeholder="المادة" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <select id="examGrade" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                        <option value="">اختر الصف</option>
+                    </select>
+                    <input type="number" id="examDuration" placeholder="مدة الامتحان (بالدقائق)" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    
+                    <div class="border-t pt-4">
+                        <h4 class="font-bold mb-4">الأسئلة</h4>
+                        <div id="questionsContainer">
+                            <div class="question-item bg-gray-50 p-4 rounded-lg mb-4">
+                                <input type="text" placeholder="السؤال الأول" class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 question-text" required>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" placeholder="الخيار الأول" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                                    <input type="text" placeholder="الخيار الثاني" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                                    <input type="text" placeholder="الخيار الثالث" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                                    <input type="text" placeholder="الخيار الرابع" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                                </div>
+                                <select class="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg correct-answer" required>
+                                    <option value="">اختر الإجابة الصحيحة</option>
+                                    <option value="0">الخيار الأول</option>
+                                    <option value="1">الخيار الثاني</option>
+                                    <option value="2">الخيار الثالث</option>
+                                    <option value="3">الخيار الرابع</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addQuestion()" class="w-full bg-blue-100 text-blue-700 py-2 rounded-lg mb-4">إضافة سؤال آخر</button>
+                    </div>
+                    
+                    <div class="flex space-x-4 space-x-reverse">
+                        <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">إنشاء الامتحان</button>
+                        <button type="button" onclick="closeModal('addExamModal')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">إلغاء</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Edit Exam Modal (Admin) -->
+<div id="editExamModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+    <div class="glass-effect rounded-2xl p-8 w-full max-w-2xl card-hover shadow-2xl max-h-[90vh] overflow-y-auto">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">تعديل الامتحان</h3>
+        <form onsubmit="updateExam(event)">
+            <input type="hidden" id="editExamId">
+            <div class="space-y-4">
+                <input type="text" id="editExamName" placeholder="اسم الامتحان" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <input type="text" id="editExamSubject" placeholder="المادة" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <select id="editExamGrade" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <option value="">اختر الصف</option>
+                </select>
+                <input type="number" id="editExamDuration" placeholder="مدة الامتحان (بالدقائق)" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                
+                <div class="border-t pt-4">
+                    <h4 class="font-bold mb-4">الأسئلة</h4>
+                    <div id="editQuestionsContainer">
+                        <!-- Questions will be populated here -->
+                    </div>
+                    <button type="button" onclick="addEditQuestion()" class="w-full bg-blue-100 text-blue-700 py-2 rounded-lg mb-4">إضافة سؤال آخر</button>
+                </div>
+                
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">تحديث الامتحان</button>
+                    <button type="button" onclick="closeModal('editExamModal')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">إلغاء</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+    <!-- Add Homework Modal (Admin) -->
+    <div id="addHomeworkModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+        <div class="glass-effect rounded-2xl p-8 w-full max-w-md card-hover shadow-2xl">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">إضافة واجب جديد</h3>
+            <form onsubmit="createHomework(event)">
+                <div class="space-y-4">
+                    <input type="text" id="homeworkTitle" placeholder="عنوان الواجب" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <textarea id="homeworkDescription" placeholder="وصف الواجب" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required></textarea>
+                    <input type="text" id="homeworkSubject" placeholder="المادة" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <select id="homeworkGrade" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                        <option value="">اختر الصف</option>
+                    </select>
+                    <input type="date" id="homeworkDueDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    
+                    <div class="flex space-x-4 space-x-reverse">
+                        <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">إضافة الواجب</button>
+                        <button type="button" onclick="closeModal('addHomeworkModal')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">إلغاء</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Homework Modal (Admin) -->
+<div id="editHomeworkModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+    <div class="glass-effect rounded-2xl p-8 w-full max-w-md card-hover shadow-2xl">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">تعديل الواجب</h3>
+        <form onsubmit="updateHomework(event)">
+            <input type="hidden" id="editHomeworkId">
+            <div class="space-y-4">
+                <input type="text" id="editHomeworkTitle" placeholder="عنوان الواجب" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <textarea id="editHomeworkDescription" placeholder="وصف الواجب" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required></textarea>
+                <input type="text" id="editHomeworkSubject" placeholder="المادة" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <select id="editHomeworkGrade" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <option value="">اختر الصف</option>
+                </select>
+                <input type="date" id="editHomeworkDueDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">تحديث الواجب</button>
+                    <button type="button" onclick="closeModal('editHomeworkModal')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">إلغاء</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <!-- Add Video Modal (Admin) -->
+    <div id="addVideoModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+        <div class="glass-effect rounded-2xl p-8 w-full max-w-md card-hover shadow-2xl">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">رفع فيديو جديد</h3>
+            <form onsubmit="addVideo(event)">
+                <div class="space-y-4">
+                    <input type="text" id="videoTitle" placeholder="عنوان الفيديو" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <textarea id="videoDescription" placeholder="وصف الفيديو" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required></textarea>
+                    <input type="text" id="videoSubject" placeholder="المادة" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <select id="videoGrade" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                        <option value="">اختر الصف</option>
+                    </select>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700">طريقة رفع الفيديو</label>
+                        <div class="flex space-x-4 space-x-reverse">
+                            <label class="flex items-center">
+                                <input type="radio" name="videoSource" value="url" checked onchange="toggleVideoSource()" class="ml-2">
+                                <span>رابط YouTube</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="videoSource" value="file" onchange="toggleVideoSource()" class="ml-2">
+                                <span>رفع من الجهاز</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="videoUrlInput">
+                        <input type="url" id="videoUrl" placeholder="رابط الفيديو (YouTube)" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                    </div>
+                    <div id="videoFileInput" class="hidden">
+                        <input type="file" id="videoFile" accept="video/*" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                        <p class="text-sm text-gray-500 mt-1">يمكنك رفع ملفات الفيديو بصيغة MP4, AVI, MOV</p>
+                    </div>
+                    
+                    <div class="flex space-x-4 space-x-reverse">
+                        <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">رفع الفيديو</button>
+                        <button type="button" onclick="closeModal('addVideoModal')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">إلغاء</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Edit Video Modal (Admin) -->
+<div id="editVideoModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center p-4 z-50">
+    <div class="glass-effect rounded-2xl p-8 w-full max-w-md card-hover shadow-2xl">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">تعديل الفيديو</h3>
+        <form onsubmit="updateVideo(event)">
+            <input type="hidden" id="editVideoId">
+            <div class="space-y-4">
+                <input type="text" id="editVideoTitle" placeholder="عنوان الفيديو" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <textarea id="editVideoDescription" placeholder="وصف الفيديو" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required></textarea>
+                <input type="text" id="editVideoSubject" placeholder="المادة" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                <select id="editVideoGrade" class="w-full px-4 py-3 border border-gray-300 rounded-lg" required>
+                    <option value="">اختر الصف</option>
+                </select>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">طريقة رفع الفيديو</label>
+                    <div class="flex space-x-4 space-x-reverse">
+                        <label class="flex items-center">
+                            <input type="radio" name="editVideoSource" value="url" checked class="ml-2">
+                            <span>رابط YouTube</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="editVideoSource" value="file" class="ml-2">
+                            <span>رفع من الجهاز</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="editVideoUrlInput">
+                    <input type="url" id="editVideoUrl" placeholder="رابط الفيديو (YouTube)" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                </div>
+                <div id="editVideoFileInput" class="hidden">
+                    <input type="file" id="editVideoFile" accept="video/*" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                    <p class="text-sm text-gray-500 mt-1">يمكنك رفع ملفات الفيديو بصيغة MP4, AVI, MOV</p>
+                </div>
+                
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">تحديث الفيديو</button>
+                    <button type="button" onclick="closeModal('editVideoModal')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-medium">إلغاء</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let students = [];
+        let users = [];
+        let attendance = {};
+        let exams = [];
+        let examResults = [];
+        let homework = [];
+        let videos = [];
+        let grades = [
+            'الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 
+           
+        ];
+        let currentExam = null;
+        let examTimer = null;
+
+        // Initialize sample data
+        function initializeData() {
+            // Sample admin user
+            users = [
+                { id: 1, username: 'admin', password: 'admin123', name: 'المدير', role: 'admin', phone: '01000000000', parentPhone: '', grade: '' },
+                { id: 3, username: 'student2', password: '123', name: 'فاطمة علي', role: 'student', phone: '01333333333', parentPhone: '01444444444', grade: 'الصف الثاني الإعدادي' },
+                { id: 4, username: 'student3', password: '123', name: 'محمد أحمد', role: 'student', phone: '01555555555', parentPhone: '01666666666', grade: 'الصف الأول الإعدادي' },
+            ];
+
+            // Sample students (for admin view)
+            students = [
+                { id: 3, name: 'فاطمة علي', phone: '01333333333', parentPhone: '01444444444', grade: 'الصف الثاني الإعدادي' },
+                { id: 4, name: 'محمد أحمد', phone: '01555555555', parentPhone: '01666666666', grade: 'الصف الأول الإعدادي' },
+            ];
+
+            // Sample exams
+            exams = [
+                {
+                    id: 1,
+                    name: 'امتحان الرياضيات الشهري',
+                    subject: 'الرياضيات',
+                    grade: 'الصف الأول الإعدادي',
+                    duration: 60,
+                    questions: [
+                        {
+                            question: 'ما هو ناتج 2 + 2؟',
+                            options: ['3', '4', '5', '6'],
+                            correct: 1
+                        },
+                        {
+                            question: 'ما هو الجذر التربيعي للعدد 16؟',
+                            options: ['2', '4', '6', '8'],
+                            correct: 1
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: 'امتحان الفيزياء',
+                    subject: 'الفيزياء',
+                    grade: 'الصف الثاني الإعدادي',
+                    duration: 45,
+                    questions: [
+                        {
+                            question: 'ما هي وحدة قياس القوة؟',
+                            options: ['متر', 'نيوتن', 'جول', 'واط'],
+                            correct: 1
+                        }
+                    ]
+                }
+            ];
+
+            // Sample homework
+            homework = [
+                {
+                    id: 2,
+                    title: 'تقرير عن الكهرباء',
+                    description: 'كتابة تقرير مفصل عن الكهرباء الساكنة',
+                    subject: 'الفيزياء',
+                    grade: 'الصف الثاني الإعدادي',
+                    dueDate: '2024-02-20',
+                    completed: false
+                }
+            ];
+
+            // Sample videos
+            videos = [
+                {
+                    id: 2,
+                    title: 'قوانين نيوتن للحركة',
+                    description: 'شرح قوانين نيوتن الثلاثة',
+                    subject: 'الفيزياء',
+                    grade: 'الصف الثاني الإعدادي',
+                    url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                    thumbnail: 'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg'
+                }
+            ];
+
+            // Initialize attendance for today
+            const today = new Date().toISOString().split('T')[0];
+            attendance[today] = {};
+        }
+
+        // Authentication
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                showDashboard();
+            } else {
+                alert('اسم المستخدم أو كلمة المرور غير صحيحة');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.role === 'admin' ? 'مدير' : 'طالب';
+            
+            setupSidebar();
+            
+            if (currentUser.role === 'admin') {
+                showSection('students');
+            } else {
+                showSection('exams');
+            }
+        }
+
+        function setupSidebar() {
+            const sidebar = document.getElementById('sidebarMenu');
+            sidebar.innerHTML = '';
+
+            const menuItems = currentUser.role === 'admin' ? [
+                { id: 'students', text: 'إدارة الطلاب', icon: '👥' },
+                { id: 'attendance', text: 'الحضور والغياب', icon: '📋' },
+                { id: 'exams', text: 'الامتحانات', icon: '📝' },
+                { id: 'homework', text: 'الواجبات', icon: '📚' },
+                { id: 'videos', text: 'الفيديوهات', icon: '🎥' },
+                { id: 'settings', text: 'الإعدادات', icon: '⚙️' }
+            ] : [
+                { id: 'exams', text: 'الامتحانات', icon: '📝' },
+                { id: 'homework', text: 'الواجبات', icon: '📚' },
+                { id: 'videos', text: 'الفيديوهات', icon: '🎥' }
+            ];
+
+            menuItems.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <button onclick="showSection('${item.id}')" class="sidebar-item w-full text-right px-6 py-4 rounded-xl hover:bg-white/10 transition duration-300 flex items-center text-white/90 hover:text-white font-medium">
+                        <span class="ml-4 text-xl">${item.icon}</span>
+                        <span class="text-lg">${item.text}</span>
+                    </button>
+                `;
+                sidebar.appendChild(li);
+            });
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = ['studentsSection', 'attendanceSection', 'examsSection', 'homeworkSection', 'videosSection', 'settingsSection'];
+            sections.forEach(section => {
+                document.getElementById(section).classList.add('hidden');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId + 'Section').classList.remove('hidden');
+
+            // Load section data
+            switch(sectionId) {
+                case 'students':
+                    loadStudents();
+                    break;
+                case 'attendance':
+                    loadAttendance();
+                    break;
+                case 'exams':
+                    loadExams();
+                    break;
+                case 'homework':
+                    loadHomework();
+                    break;
+                case 'videos':
+                    loadVideos();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+            }
+        }
+
+        // Students Management
+function loadStudents() {
+    updateGradeFilters();
+    const tbody = document.getElementById('studentsTable');
+    tbody.innerHTML = '';
+
+    students.forEach(student => {
+        const row = document.createElement('tr');
+        row.className = 'table-row';
+        row.innerHTML = `
+            <td class="px-6 py-4 font-medium text-gray-900">${student.name}</td>
+            <td class="px-6 py-4 text-gray-700">${student.phone}</td>
+            <td class="px-6 py-4 text-gray-700">${student.parentPhone}</td>
+            <td class="px-6 py-4">
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">${student.grade}</span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex space-x-2 space-x-reverse">
+                    <button onclick="editStudent(${student.id})" class="warning-badge text-white px-3 py-1 rounded-lg text-sm">تعديل</button>
+                    <button onclick="deleteStudent(${student.id})" class="danger-badge text-white px-3 py-1 rounded-lg text-sm">حذف</button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    updateStatistics();
+}
+
+        function updateGradeFilters() {
+            const selects = ['gradeFilter', 'studentGrade', 'newUserGrade', 'examGrade', 'homeworkGrade', 'videoGrade', 'attendanceGrade'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    const currentValue = select.value;
+                    select.innerHTML = selectId === 'gradeFilter' || selectId === 'attendanceGrade' ? '<option value="">جميع الصفوف</option>' : '<option value="">اختر الصف</option>';
+                    grades.forEach(grade => {
+                        const option = document.createElement('option');
+                        option.value = grade;
+                        option.textContent = grade;
+                        select.appendChild(option);
+                    });
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        function filterStudents() {
+            const nameFilter = document.getElementById('nameFilter').value.toLowerCase();
+            const gradeFilter = document.getElementById('gradeFilter').value;
+            const phoneFilter = document.getElementById('phoneFilter').value;
+
+            const tbody = document.getElementById('studentsTable');
+            const rows = tbody.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const cells = row.getElementsByTagName('td');
+                
+                if (cells.length > 0) {
+                    const name = cells[0].textContent.toLowerCase();
+                    const phone = cells[1].textContent;
+                    const grade = cells[3].textContent;
+
+                    let showRow = true;
+                    if (nameFilter && !name.includes(nameFilter)) showRow = false;
+                    if (gradeFilter && !grade.includes(gradeFilter)) showRow = false;
+                    if (phoneFilter && !phone.includes(phoneFilter)) showRow = false;
+
+                    row.style.display = showRow ? '' : 'none';
+                }
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('nameFilter').value = '';
+            document.getElementById('gradeFilter').value = '';
+            document.getElementById('phoneFilter').value = '';
+            filterStudents();
+        }
+
+        function showAddStudentModal() {
+            updateGradeFilters();
+            document.getElementById('addStudentModal').classList.remove('hidden');
+        }
+
+        function addStudent(event) {
+            event.preventDefault();
+            const name = document.getElementById('studentName').value;
+            const phone = document.getElementById('studentPhone').value;
+            const parentPhone = document.getElementById('parentPhone').value;
+            const grade = document.getElementById('studentGrade').value;
+
+            const newStudent = {
+                id: students.length + 1,
+                name,
+                phone,
+                parentPhone,
+                grade
+            };
+
+            students.push(newStudent);
+            loadStudents();
+            closeModal('addStudentModal');
+            
+            // Clear form
+            event.target.reset();
+        }
+
+        function deleteStudent(studentId) {
+            if (confirm('هل أنت متأكد من حذف هذا الطالب؟')) {
+                students = students.filter(s => s.id !== studentId);
+                users = users.filter(u => u.id !== studentId);
+                loadStudents();
+            }
+        }
+
+        // دالة تحديث الإحصائيات
+        function updateStatistics() {
+            // إجمالي الطلاب
+            document.getElementById('totalStudents').textContent = students.length;
+            
+            // الطلاب في الصف المحدد
+            const selectedGrade = document.getElementById('gradeFilter').value;
+            if (selectedGrade) {
+                const gradeStudents = students.filter(s => s.grade === selectedGrade).length;
+                document.getElementById('selectedGradeStudents').textContent = gradeStudents;
+                document.getElementById('selectedGradeTitle').textContent = `الطلاب في ${selectedGrade}`;
+            } else {
+                document.getElementById('selectedGradeStudents').textContent = '-';
+                document.getElementById('selectedGradeTitle').textContent = 'اختر صفاً لعرض العدد';
+            }
+            
+            // إجمالي الامتحانات
+            document.getElementById('totalExams').textContent = exams.length;
+            
+            // نسبة الحضور اليوم
+            const today = new Date().toISOString().split('T')[0];
+            if (attendance[today]) {
+                const totalStudents = students.length;
+                const presentStudents = Object.values(attendance[today]).filter(a => a.status === 'present').length;
+                const attendancePercentage = totalStudents > 0 ? Math.round((presentStudents / totalStudents) * 100) : 0;
+                document.getElementById('todayAttendance').textContent = `${attendancePercentage}%`;
+            } else {
+                document.getElementById('todayAttendance').textContent = '0%';
+            }
+        }
+
+        // Attendance Management
+        function loadAttendance() {
+            updateGradeFilters();
+            document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+            loadAttendanceForDate();
+        }
+
+        function loadAttendanceForDate() {
+            const selectedDate = document.getElementById('attendanceDate').value;
+            const selectedGrade = document.getElementById('attendanceGrade').value;
+            
+            if (!attendance[selectedDate]) {
+                attendance[selectedDate] = {};
+            }
+
+            const tbody = document.getElementById('attendanceTable');
+            tbody.innerHTML = '';
+
+            let studentsToShow = students;
+            if (selectedGrade) {
+                studentsToShow = students.filter(s => s.grade === selectedGrade);
+            }
+
+            studentsToShow.forEach(student => {
+                const attendanceStatus = attendance[selectedDate][student.id] || { status: '', notes: '' };
+                
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                row.innerHTML = `
+                    <td class="font-medium text-gray-900">${student.name}</td>
+                    <td>
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">${student.grade}</span>
+                    </td>
+                    <td class="text-gray-700">${student.phone}</td>
+                    <td>
+                        <div class="attendance-status">
+                            <div class="attendance-btn present-btn ${attendanceStatus.status === 'present' ? 'active' : ''}" 
+                                 onclick="setAttendanceStatus(this, ${student.id}, 'present')">
+                                حاضر
+                            </div>
+                            <div class="attendance-btn absent-btn ${attendanceStatus.status === 'absent' ? 'active' : ''}" 
+                                 onclick="setAttendanceStatus(this, ${student.id}, 'absent')">
+                                غائب
+                            </div>
+                            <div class="attendance-btn late-btn ${attendanceStatus.status === 'late' ? 'active' : ''}" 
+                                 onclick="setAttendanceStatus(this, ${student.id}, 'late')">
+                                متأخر
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <input type="text" value="${attendanceStatus.notes}" 
+                               onchange="updateAttendanceNotes(${student.id}, this.value)" 
+                               placeholder="ملاحظات..." 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function setAttendanceStatus(element, studentId, status) {
+            // إزالة النشاط من جميع الأزرار في الصف
+            const buttons = element.parentElement.querySelectorAll('.attendance-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // إضافة النشاط للزر المحدد
+            element.classList.add('active');
+            
+            // حفظ الحالة
+            updateAttendanceStatus(studentId, status);
+        }
+
+        function updateAttendanceStatus(studentId, status) {
+            const selectedDate = document.getElementById('attendanceDate').value;
+            if (!attendance[selectedDate]) {
+                attendance[selectedDate] = {};
+            }
+            if (!attendance[selectedDate][studentId]) {
+                attendance[selectedDate][studentId] = { status: '', notes: '' };
+            }
+            attendance[selectedDate][studentId].status = status;
+        }
+
+        function updateAttendanceNotes(studentId, notes) {
+            const selectedDate = document.getElementById('attendanceDate').value;
+            if (!attendance[selectedDate]) {
+                attendance[selectedDate] = {};
+            }
+            if (!attendance[selectedDate][studentId]) {
+                attendance[selectedDate][studentId] = { status: '', notes: '' };
+            }
+            attendance[selectedDate][studentId].notes = notes;
+        }
+
+        function saveAttendance() {
+            alert('تم حفظ بيانات الحضور والغياب بنجاح!');
+        }
+
+        // دالة إرسال تقرير الحضور عبر الواتساب
+        function sendAttendanceReport() {
+            const selectedDate = document.getElementById('attendanceDate').value;
+            const selectedGrade = document.getElementById('attendanceGrade').value;
+            
+            if (!attendance[selectedDate]) {
+                alert('لا توجد بيانات حضور لهذا التاريخ');
+                return;
+            }
+            
+            // حساب إحصائيات الحضور
+            const studentsToCount = selectedGrade ? 
+                students.filter(s => s.grade === selectedGrade) : students;
+            
+            let present = 0, absent = 0, late = 0;
+            
+            studentsToCount.forEach(student => {
+                const status = attendance[selectedDate][student.id]?.status || '';
+                if (status === 'present') present++;
+                else if (status === 'absent') absent++;
+                else if (status === 'late') late++;
+            });
+            
+            const total = studentsToCount.length;
+            const attendancePercentage = total > 0 ? Math.round((present / total) * 100) : 0;
+            
+            // إعداد بيانات التقرير
+            const reportData = {
+                date: selectedDate,
+                grade: selectedGrade || 'جميع الصفوف',
+                present,
+                absent,
+                late,
+                total,
+                attendancePercentage
+            };
+            
+            // إرسال الطلب إلى API
+            fetch('https://api.example.com/whatsapp/send-attendance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(reportData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('تم إرسال تقرير الحضور بنجاح عبر الواتساب');
+                } else {
+                    alert('حدث خطأ في إرسال التقرير: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('حدث خطأ في الاتصال بالخادم');
+            });
+        }
+
+        // دالة إرسال تقرير النتائج عبر الواتساب
+        function sendExamResultsReport() {
+            const examId = document.getElementById('examResultsFilter').value;
+            
+            if (!examId) {
+                alert('يرجى اختيار امتحان معين');
+                return;
+            }
+            
+            const exam = exams.find(e => e.id == examId);
+            if (!exam) {
+                alert('الامتحان المحدد غير موجود');
+                return;
+            }
+            
+            // جمع نتائج الامتحان
+            const examResultsForExam = examResults.filter(r => r.examId == examId);
+            
+            if (examResultsForExam.length === 0) {
+                alert('لا توجد نتائج لهذا الامتحان');
+                return;
+            }
+            
+            // حساب الإحصائيات
+            const totalStudents = examResultsForExam.length;
+            const totalScore = examResultsForExam.reduce((sum, result) => sum + result.score, 0);
+            const averageScore = Math.round(totalScore / totalStudents);
+            const maxScore = Math.max(...examResultsForExam.map(r => r.score));
+            const passingScore = exam.questions.length * 5; // افتراضي 50%
+            const passedStudents = examResultsForExam.filter(r => r.score >= passingScore).length;
+            const passPercentage = Math.round((passedStudents / totalStudents) * 100);
+            
+            // إعداد بيانات التقرير
+            const reportData = {
+                examName: exam.name,
+                examSubject: exam.subject,
+                examGrade: exam.grade,
+                totalStudents,
+                averageScore,
+                maxScore,
+                passedStudents,
+                passPercentage,
+                date: new Date().toLocaleDateString('ar-EG')
+            };
+            
+            // إرسال الطلب إلى API
+            fetch('https://api.example.com/whatsapp/send-exam-results', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(reportData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('تم إرسال تقرير النتائج بنجاح عبر الواتساب');
+                } else {
+                    alert('حدث خطأ في إرسال التقرير: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('حدث خطأ في الاتصال بالخادم');
+            });
+        }
+
+        // في قسم Students Management أضف هذه الدوال:
+
+function editStudent(studentId) {
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
+
+    // تعبئة البيانات في modal التعديل
+    document.getElementById('editStudentId').value = student.id;
+    document.getElementById('editStudentName').value = student.name;
+    document.getElementById('editStudentPhone').value = student.phone;
+    document.getElementById('editParentPhone').value = student.parentPhone;
+    
+    // تعبئة قائمة الصفوف
+    const gradeSelect = document.getElementById('editStudentGrade');
+    gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+    grades.forEach(grade => {
+        const option = document.createElement('option');
+        option.value = grade;
+        option.textContent = grade;
+        option.selected = grade === student.grade;
+        gradeSelect.appendChild(option);
+    });
+
+    // إظهار modal التعديل
+    document.getElementById('editStudentModal').classList.remove('hidden');
+}
+
+function updateStudent(event) {
+    event.preventDefault();
+    
+    const studentId = parseInt(document.getElementById('editStudentId').value);
+    const name = document.getElementById('editStudentName').value;
+    const phone = document.getElementById('editStudentPhone').value;
+    const parentPhone = document.getElementById('editParentPhone').value;
+    const grade = document.getElementById('editStudentGrade').value;
+
+    // تحديث بيانات الطالب
+    const studentIndex = students.findIndex(s => s.id === studentId);
+    if (studentIndex !== -1) {
+        students[studentIndex] = {
+            ...students[studentIndex],
+            name,
+            phone,
+            parentPhone,
+            grade
+        };
+    }
+
+    // تحديث بيانات المستخدم أيضاً إذا كان موجوداً
+    const userIndex = users.findIndex(u => u.id === studentId && u.role === 'student');
+    if (userIndex !== -1) {
+        users[userIndex] = {
+            ...users[userIndex],
+            name,
+            phone,
+            parentPhone,
+            grade
+        };
+    }
+
+    // إعادة تحميل البيانات
+    loadStudents();
+    closeModal('editStudentModal');
+    
+    alert('تم تحديث بيانات الطالب بنجاح!');
+}
+
+// تأكد من إضافة editStudentGrade إلى updateGradeFilters
+function updateGradeFilters() {
+    const selects = ['gradeFilter', 'studentGrade', 'newUserGrade', 'examGrade', 'homeworkGrade', 'videoGrade', 'attendanceGrade', 'editStudentGrade'];
+    selects.forEach(selectId => {
+        const select = document.getElementById(selectId);
+        if (select) {
+            const currentValue = select.value;
+            select.innerHTML = selectId === 'gradeFilter' || selectId === 'attendanceGrade' ? '<option value="">جميع الصفوف</option>' : '<option value="">اختر الصف</option>';
+            grades.forEach(grade => {
+                const option = document.createElement('option');
+                option.value = grade;
+                option.textContent = grade;
+                select.appendChild(option);
+            });
+            select.value = currentValue;
+        }
+    });
+}
+
+        // Exams Management
+        function loadExams() {
+            const examsList = document.getElementById('examsList');
+            examsList.innerHTML = '';
+
+            // Show/hide admin buttons
+            if (currentUser.role === 'admin') {
+                document.getElementById('addExamBtn').classList.remove('hidden');
+                document.getElementById('examResults').classList.remove('hidden');
+                document.getElementById('examsSectionDesc').textContent = 'إدارة الامتحانات ومتابعة النتائج';
+                
+                // تعبئة فلتر نتائج الامتحانات
+                const examFilter = document.getElementById('examResultsFilter');
+                examFilter.innerHTML = '<option value="">جميع الامتحانات</option>';
+                exams.forEach(exam => {
+                    const option = document.createElement('option');
+                    option.value = exam.id;
+                    option.textContent = `${exam.name} - ${exam.grade}`;
+                    examFilter.appendChild(option);
+                });
+                
+                loadExamResults();
+            } else {
+                document.getElementById('addExamBtn').classList.add('hidden');
+                document.getElementById('examResults').classList.add('hidden');
+                document.getElementById('examsSectionDesc').textContent = `الامتحانات المتاحة لصف ${currentUser.grade}`;
+            }
+
+            let examsToShow = exams;
+            if (currentUser.role === 'student') {
+                examsToShow = exams.filter(exam => exam.grade === currentUser.grade);
+                
+                // Show message if no exams available for student's grade
+                if (examsToShow.length === 0) {
+                    examsList.innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="text-4xl">📝</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-600 mb-2">لا توجد امتحانات متاحة</h3>
+                            <p class="text-gray-500">لا توجد امتحانات متاحة لصف ${currentUser.grade} حالياً</p>
+                        </div>
+                    `;
+                    return;
+                }
+            }
+
+            // Exam Management Functions
+function editExam(examId) {
+    const exam = exams.find(e => e.id === examId);
+    if (!exam) return;
+
+    document.getElementById('editExamId').value = exam.id;
+    document.getElementById('editExamName').value = exam.name;
+    document.getElementById('editExamSubject').value = exam.subject;
+    document.getElementById('editExamDuration').value = exam.duration;
+
+    // تعبئة الصف
+    const gradeSelect = document.getElementById('editExamGrade');
+    gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+    grades.forEach(grade => {
+        const option = document.createElement('option');
+        option.value = grade;
+        option.textContent = grade;
+        option.selected = grade === exam.grade;
+        gradeSelect.appendChild(option);
+    });
+
+    // تعبئة الأسئلة
+    const questionsContainer = document.getElementById('editQuestionsContainer');
+    questionsContainer.innerHTML = '';
+    
+    exam.questions.forEach((question, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question-item bg-gray-50 p-4 rounded-lg mb-4';
+        questionDiv.innerHTML = `
+            <input type="text" value="${question.question}" class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 question-text" required>
+            <div class="grid grid-cols-2 gap-2">
+                <input type="text" value="${question.options[0]}" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                <input type="text" value="${question.options[1]}" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                <input type="text" value="${question.options[2]}" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                <input type="text" value="${question.options[3]}" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+            </div>
+            <select class="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg correct-answer" required>
+                <option value="">اختر الإجابة الصحيحة</option>
+                <option value="0" ${question.correct === 0 ? 'selected' : ''}>الخيار الأول</option>
+                <option value="1" ${question.correct === 1 ? 'selected' : ''}>الخيار الثاني</option>
+                <option value="2" ${question.correct === 2 ? 'selected' : ''}>الخيار الثالث</option>
+                <option value="3" ${question.correct === 3 ? 'selected' : ''}>الخيار الرابع</option>
+            </select>
+            <button type="button" onclick="removeEditQuestion(this)" class="mt-2 w-full bg-red-100 text-red-700 py-1 rounded text-sm">حذف السؤال</button>
+        `;
+        questionsContainer.appendChild(questionDiv);
+    });
+
+    document.getElementById('editExamModal').classList.remove('hidden');
+}
+
+function addEditQuestion() {
+    const container = document.getElementById('editQuestionsContainer');
+    const questionCount = container.children.length + 1;
+    
+    const questionDiv = document.createElement('div');
+    questionDiv.className = 'question-item bg-gray-50 p-4 rounded-lg mb-4';
+    questionDiv.innerHTML = `
+        <input type="text" placeholder="السؤال ${questionCount}" class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 question-text" required>
+        <div class="grid grid-cols-2 gap-2">
+            <input type="text" placeholder="الخيار الأول" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+            <input type="text" placeholder="الخيار الثاني" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+            <input type="text" placeholder="الخيار الثالث" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+            <input type="text" placeholder="الخيار الرابع" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+        </div>
+        <select class="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg correct-answer" required>
+            <option value="">اختر الإجابة الصحيحة</option>
+            <option value="0">الخيار الأول</option>
+            <option value="1">الخيار الثاني</option>
+            <option value="2">الخيار الثالث</option>
+            <option value="3">الخيار الرابع</option>
+        </select>
+        <button type="button" onclick="removeEditQuestion(this)" class="mt-2 w-full bg-red-100 text-red-700 py-1 rounded text-sm">حذف السؤال</button>
+    `;
+    container.appendChild(questionDiv);
+}
+
+function removeEditQuestion(button) {
+    button.parentElement.remove();
+}
+
+function updateExam(event) {
+    event.preventDefault();
+    
+    const examId = parseInt(document.getElementById('editExamId').value);
+    const name = document.getElementById('editExamName').value;
+    const subject = document.getElementById('editExamSubject').value;
+    const grade = document.getElementById('editExamGrade').value;
+    const duration = parseInt(document.getElementById('editExamDuration').value);
+    
+    const questions = [];
+    const questionItems = document.querySelectorAll('#editQuestionsContainer .question-item');
+    
+    questionItems.forEach(item => {
+        const questionText = item.querySelector('.question-text').value;
+        const options = Array.from(item.querySelectorAll('.option')).map(input => input.value);
+        const correct = parseInt(item.querySelector('.correct-answer').value);
+        
+        questions.push({
+            question: questionText,
+            options: options,
+            correct: correct
+        });
+    });
+
+    const examIndex = exams.findIndex(e => e.id === examId);
+    if (examIndex !== -1) {
+        exams[examIndex] = {
+            ...exams[examIndex],
+            name,
+            subject,
+            grade,
+            duration,
+            questions
+        };
+    }
+
+    loadExams();
+    closeModal('editExamModal');
+    alert('تم تحديث الامتحان بنجاح!');
+}
+
+function deleteExam(examId) {
+    if (confirm('هل أنت متأكد من حذف هذا الامتحان؟ سيتم حذف جميع النتائج المرتبطة به.')) {
+        exams = exams.filter(e => e.id !== examId);
+        examResults = examResults.filter(r => r.examId !== examId);
+        loadExams();
+        alert('تم حذف الامتحان بنجاح!');
+    }
+}
+
+            examsToShow.forEach(exam => {
+                const hasAttempted = examResults.some(result => result.examId === exam.id && result.studentId === currentUser.id);
+                
+                const examCard = document.createElement('div');
+                examCard.className = 'bg-white rounded-xl shadow-lg p-6 card-hover';
+                examCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 gradient-bg rounded-full flex items-center justify-center">
+                            <span class="text-white text-xl">📝</span>
+                        </div>
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">${exam.subject}</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">${exam.name}</h3>
+                    <p class="text-gray-600 mb-4">الصف: ${exam.grade}</p>
+                    <p class="text-gray-600 mb-4">المدة: ${exam.duration} دقيقة</p>
+                    <p class="text-gray-600 mb-4">عدد الأسئلة: ${exam.questions.length}</p>
+                    
+                    ${currentUser.role === 'student' ? `
+                        ${hasAttempted ? 
+                            '<button class="w-full bg-gray-300 text-gray-600 py-2 rounded-lg cursor-not-allowed" disabled>تم الامتحان بالفعل</button>' :
+                            `<button onclick="startExam(${exam.id})" class="w-full btn-primary text-white py-2 rounded-lg hover:shadow-lg transition duration-300">بدء الامتحان</button>`
+                        }
+                    ` : `
+                        <div class="flex space-x-2 space-x-reverse">
+                            <button onclick="editExam(${exam.id})" class="flex-1 warning-badge text-white py-2 rounded-lg">تعديل</button>
+                            <button onclick="deleteExam(${exam.id})" class="flex-1 danger-badge text-white py-2 rounded-lg">حذف</button>
+                        </div>
+                    `}
+                `;
+                examsList.appendChild(examCard);
+            });
+        }
+
+        function loadExamResults() {
+            const examId = document.getElementById('examResultsFilter').value;
+            let resultsToShow = examResults;
+            
+            if (examId) {
+                resultsToShow = examResults.filter(result => result.examId == examId);
+            }
+            
+            const tbody = document.getElementById('examResultsTable');
+            tbody.innerHTML = '';
+
+            resultsToShow.forEach(result => {
+                const student = users.find(u => u.id === result.studentId);
+                const exam = exams.find(e => e.id === result.examId);
+                
+                if (student && exam) {
+                    const row = document.createElement('tr');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                        <td class="px-6 py-4 font-medium text-gray-900">${student.name}</td>
+                        <td class="px-6 py-4 text-gray-700">${exam.name}</td>
+                        <td class="px-6 py-4 text-gray-700">${exam.subject}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 ${result.score >= 50 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} rounded-full text-sm font-medium">
+                                ${result.score}/${exam.questions.length * 10}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-gray-700">${new Date(result.date).toLocaleDateString('ar-EG')}</td>
+                    `;
+                    tbody.appendChild(row);
+                }
+            });
+        }
+
+        function startExam(examId) {
+            const exam = exams.find(e => e.id === examId);
+            if (!exam) return;
+
+            currentExam = {
+                ...exam,
+                startTime: Date.now(),
+                answers: new Array(exam.questions.length).fill(null)
+            };
+
+            document.getElementById('examTitle').textContent = exam.name;
+            document.getElementById('examSubject').textContent = exam.subject;
+            
+            // Start timer
+            startExamTimer(exam.duration);
+            
+            // Load questions
+            const questionsContainer = document.getElementById('examQuestions');
+            questionsContainer.innerHTML = '';
+            
+            exam.questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'bg-white p-6 rounded-lg border';
+                questionDiv.innerHTML = `
+                    <h4 class="font-bold text-lg mb-4">السؤال ${index + 1}: ${question.question}</h4>
+                    <div class="space-y-2">
+                        ${question.options.map((option, optionIndex) => `
+                            <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="radio" name="question_${index}" value="${optionIndex}" onchange="saveAnswer(${index}, ${optionIndex})" class="ml-3">
+                                <span>${option}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                questionsContainer.appendChild(questionDiv);
+            });
+
+            document.getElementById('examModal').classList.remove('hidden');
+        }
+
+        function startExamTimer(duration) {
+            let timeLeft = duration * 60; // Convert to seconds
+            
+            examTimer = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                document.getElementById('examTimer').textContent = 
+                    `الوقت المتبقي: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(examTimer);
+                    submitExam();
+                }
+                
+                timeLeft--;
+            }, 1000);
+        }
+
+        function saveAnswer(questionIndex, answerIndex) {
+            if (currentExam) {
+                currentExam.answers[questionIndex] = answerIndex;
+            }
+        }
+
+        function submitExam() {
+            if (!currentExam) return;
+
+            clearInterval(examTimer);
+            
+            // Calculate score
+            let correctAnswers = 0;
+            currentExam.questions.forEach((question, index) => {
+                if (currentExam.answers[index] === question.correct) {
+                    correctAnswers++;
+                }
+            });
+
+            const score = correctAnswers * 10; // 10 points per question
+            
+            // Save result
+            examResults.push({
+                id: examResults.length + 1,
+                studentId: currentUser.id,
+                examId: currentExam.id,
+                score: score,
+                totalQuestions: currentExam.questions.length,
+                date: new Date().toISOString()
+            });
+
+            alert(`تم تسليم الامتحان بنجاح!\nدرجتك: ${score}/${currentExam.questions.length * 10}`);
+            
+            closeModal('examModal');
+            currentExam = null;
+            loadExams();
+        }
+
+        function showAddExamModal() {
+            updateGradeFilters();
+            document.getElementById('addExamModal').classList.remove('hidden');
+        }
+
+        function addQuestion() {
+            const container = document.getElementById('questionsContainer');
+            const questionCount = container.children.length + 1;
+            
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-item bg-gray-50 p-4 rounded-lg mb-4';
+            questionDiv.innerHTML = `
+                <input type="text" placeholder="السؤال ${questionCount}" class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 question-text" required>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" placeholder="الخيار الأول" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                    <input type="text" placeholder="الخيار الثاني" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                    <input type="text" placeholder="الخيار الثالث" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                    <input type="text" placeholder="الخيار الرابع" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                </div>
+                <select class="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg correct-answer" required>
+                    <option value="">اختر الإجابة الصحيحة</option>
+                    <option value="0">الخيار الأول</option>
+                    <option value="1">الخيار الثاني</option>
+                    <option value="2">الخيار الثالث</option>
+                    <option value="3">الخيار الرابع</option>
+                </select>
+                <button type="button" onclick="removeQuestion(this)" class="mt-2 w-full bg-red-100 text-red-700 py-1 rounded text-sm">حذف السؤال</button>
+            `;
+            container.appendChild(questionDiv);
+        }
+
+        function removeQuestion(button) {
+            button.parentElement.remove();
+        }
+
+        function createExam(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('examName').value;
+            const subject = document.getElementById('examSubjectInput').value;
+            const grade = document.getElementById('examGrade').value;
+            const duration = parseInt(document.getElementById('examDuration').value);
+            
+            const questions = [];
+            const questionItems = document.querySelectorAll('.question-item');
+            
+            questionItems.forEach(item => {
+                const questionText = item.querySelector('.question-text').value;
+                const options = Array.from(item.querySelectorAll('.option')).map(input => input.value);
+                const correct = parseInt(item.querySelector('.correct-answer').value);
+                
+                questions.push({
+                    question: questionText,
+                    options: options,
+                    correct: correct
+                });
+            });
+
+            const newExam = {
+                id: exams.length + 1,
+                name,
+                subject,
+                grade,
+                duration,
+                questions
+            };
+
+            exams.push(newExam);
+            loadExams();
+            closeModal('addExamModal');
+            
+            // Clear form
+            event.target.reset();
+            document.getElementById('questionsContainer').innerHTML = `
+                <div class="question-item bg-gray-50 p-4 rounded-lg mb-4">
+                    <input type="text" placeholder="السؤال الأول" class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 question-text" required>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" placeholder="الخيار الأول" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                        <input type="text" placeholder="الخيار الثاني" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                        <input type="text" placeholder="الخيار الثالث" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                        <input type="text" placeholder="الخيار الرابع" class="px-3 py-2 border border-gray-300 rounded-lg option" required>
+                    </div>
+                    <select class="w-full mt-2 px-3 py-2 border border-gray-300 rounded-lg correct-answer" required>
+                        <option value="">اختر الإجابة الصحيحة</option>
+                        <option value="0">الخيار الأول</option>
+                        <option value="1">الخيار الثاني</option>
+                        <option value="2">الخيار الثالث</option>
+                        <option value="3">الخيار الرابع</option>
+                    </select>
+                </div>
+            `;
+        }
+
+        function deleteExam(examId) {
+            if (confirm('هل أنت متأكد من حذف هذا الامتحان؟')) {
+                exams = exams.filter(e => e.id !== examId);
+                examResults = examResults.filter(r => r.examId !== examId);
+                loadExams();
+            }
+        }
+
+        // Homework Management
+        function loadHomework() {
+            // Show/hide admin buttons
+            if (currentUser.role === 'admin') {
+                document.getElementById('addHomeworkBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('addHomeworkBtn').classList.add('hidden');
+            }
+
+            const homeworkList = document.getElementById('homeworkList');
+            homeworkList.innerHTML = '';
+
+            let homeworkToShow = homework;
+            if (currentUser.role === 'student') {
+                homeworkToShow = homework.filter(hw => hw.grade === currentUser.grade);
+                
+                // Show message if no homework available for student's grade
+                if (homeworkToShow.length === 0) {
+                    homeworkList.innerHTML = `
+                        <div class="text-center py-12">
+                            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="text-4xl">📚</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-600 mb-2">لا توجد واجبات</h3>
+                            <p class="text-gray-500">لا توجد واجبات متاحة لصف ${currentUser.grade} حالياً</p>
+                        </div>
+                    `;
+                    return;
+                }
+            }
+
+            homeworkToShow.forEach(hw => {
+                const dueDate = new Date(hw.dueDate);
+                const isOverdue = dueDate < new Date() && !hw.completed;
+                
+                const homeworkCard = document.createElement('div');
+                homeworkCard.className = `bg-white rounded-xl shadow-lg p-6 card-hover border-r-4 ${hw.completed ? 'border-green-500' : isOverdue ? 'border-red-500' : 'border-blue-500'}`;
+                homeworkCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">${hw.title}</h3>
+                            <p class="text-gray-600 mt-1">${hw.subject} - ${hw.grade}</p>
+                        </div>
+                        <span class="px-3 py-1 ${hw.completed ? 'bg-green-100 text-green-800' : isOverdue ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'} rounded-full text-sm font-medium">
+                            ${hw.completed ? 'مكتمل' : isOverdue ? 'متأخر' : 'قيد الانتظار'}
+                        </span>
+                    </div>
+                    <p class="text-gray-700 mb-4">${hw.description}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">موعد التسليم: ${dueDate.toLocaleDateString('ar-EG')}</span>
+                        ${currentUser.role === 'student' && !hw.completed ? 
+                            `<button onclick="markHomeworkComplete(${hw.id})" class="success-badge text-white px-4 py-2 rounded-lg text-sm">تم الإنجاز</button>` :
+                            currentUser.role === 'admin' ? 
+                            `<div class="flex space-x-2 space-x-reverse">
+                                <button onclick="editHomework(${hw.id})" class="warning-badge text-white px-3 py-1 rounded-lg text-sm">تعديل</button>
+                                <button onclick="deleteHomework(${hw.id})" class="danger-badge text-white px-3 py-1 rounded-lg text-sm">حذف</button>
+                            </div>` : ''
+                        }
+                    </div>
+                `;
+                homeworkList.appendChild(homeworkCard);
+            });
+        }
+
+        function markHomeworkComplete(homeworkId) {
+            const hw = homework.find(h => h.id === homeworkId);
+            if (hw) {
+                hw.completed = true;
+                loadHomework();
+                alert('تم تسجيل إنجاز الواجب بنجاح!');
+            }
+        }
+
+        function showAddHomeworkModal() {
+            updateGradeFilters();
+            document.getElementById('addHomeworkModal').classList.remove('hidden');
+        }
+
+        function createHomework(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('homeworkTitle').value;
+            const description = document.getElementById('homeworkDescription').value;
+            const subject = document.getElementById('homeworkSubject').value;
+            const grade = document.getElementById('homeworkGrade').value;
+            const dueDate = document.getElementById('homeworkDueDate').value;
+
+            const newHomework = {
+                id: homework.length + 1,
+                title,
+                description,
+                subject,
+                grade,
+                dueDate,
+                completed: false
+            };
+
+            homework.push(newHomework);
+            loadHomework();
+            closeModal('addHomeworkModal');
+            
+            // Clear form
+            event.target.reset();
+        }
+
+        // Homework Management Functions
+function editHomework(homeworkId) {
+    const hw = homework.find(h => h.id === homeworkId);
+    if (!hw) return;
+
+    document.getElementById('editHomeworkId').value = hw.id;
+    document.getElementById('editHomeworkTitle').value = hw.title;
+    document.getElementById('editHomeworkDescription').value = hw.description;
+    document.getElementById('editHomeworkSubject').value = hw.subject;
+    document.getElementById('editHomeworkDueDate').value = hw.dueDate;
+
+    // تعبئة الصف
+    const gradeSelect = document.getElementById('editHomeworkGrade');
+    gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+    grades.forEach(grade => {
+        const option = document.createElement('option');
+        option.value = grade;
+        option.textContent = grade;
+        option.selected = grade === hw.grade;
+        gradeSelect.appendChild(option);
+    });
+
+    document.getElementById('editHomeworkModal').classList.remove('hidden');
+}
+
+function updateHomework(event) {
+    event.preventDefault();
+    
+    const homeworkId = parseInt(document.getElementById('editHomeworkId').value);
+    const title = document.getElementById('editHomeworkTitle').value;
+    const description = document.getElementById('editHomeworkDescription').value;
+    const subject = document.getElementById('editHomeworkSubject').value;
+    const grade = document.getElementById('editHomeworkGrade').value;
+    const dueDate = document.getElementById('editHomeworkDueDate').value;
+
+    const hwIndex = homework.findIndex(h => h.id === homeworkId);
+    if (hwIndex !== -1) {
+        homework[hwIndex] = {
+            ...homework[hwIndex],
+            title,
+            description,
+            subject,
+            grade,
+            dueDate
+        };
+    }
+
+    loadHomework();
+    closeModal('editHomeworkModal');
+    alert('تم تحديث الواجب بنجاح!');
+}
+
+function deleteHomework(homeworkId) {
+    if (confirm('هل أنت متأكد من حذف هذا الواجب؟')) {
+        homework = homework.filter(h => h.id !== homeworkId);
+        loadHomework();
+        alert('تم حذف الواجب بنجاح!');
+    }
+}
+
+
+        // Videos Management
+        function loadVideos() {
+            // Show/hide admin buttons
+            if (currentUser.role === 'admin') {
+                document.getElementById('addVideoBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('addVideoBtn').classList.add('hidden');
+            }
+
+            const videosList = document.getElementById('videosList');
+            videosList.innerHTML = '';
+
+            let videosToShow = videos;
+            if (currentUser.role === 'student') {
+                videosToShow = videos.filter(video => video.grade === currentUser.grade);
+                
+                // Show message if no videos available for student's grade
+                if (videosToShow.length === 0) {
+                    videosList.innerHTML = `
+                        <div class="col-span-full text-center py-12">
+                            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="text-4xl">🎥</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-600 mb-2">لا توجد فيديوهات</h3>
+                            <p class="text-gray-500">لا توجد فيديوهات متاحة لصف ${currentUser.grade} حالياً</p>
+                        </div>
+                    `;
+                    return;
+                }
+            }
+
+            videosToShow.forEach(video => {
+                const videoCard = document.createElement('div');
+                videoCard.className = 'bg-white rounded-xl shadow-lg overflow-hidden card-hover video-card';
+                
+                const videoElement = video.isLocalFile ? 
+                    `<video controls class="w-full h-48 object-cover">
+                        <source src="${video.url}" type="video/mp4">
+                        <source src="${video.url}" type="video/avi">
+                        <source src="${video.url}" type="video/mov">
+                        متصفحك لا يدعم تشغيل الفيديو
+                    </video>` :
+                    `<iframe src="${video.url}" class="w-full h-48" frameborder="0" allowfullscreen></iframe>`;
+                
+                videoCard.innerHTML = `
+                    <div class="relative">
+                        ${videoElement}
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-lg font-bold text-gray-800">${video.title}</h3>
+                            <div class="flex space-x-2 space-x-reverse">
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">${video.subject}</span>
+                                ${video.isLocalFile ? 
+                                    '<span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">محلي</span>' :
+                                    '<span class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium">YouTube</span>'
+                                }
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">${video.description}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">${video.grade}</span>
+                            ${currentUser.role === 'admin' ? 
+                                `<div class="flex space-x-2 space-x-reverse">
+                                    <button onclick="editVideo(${video.id})" class="warning-badge text-white px-2 py-1 rounded text-xs">تعديل</button>
+                                    <button onclick="deleteVideo(${video.id})" class="danger-badge text-white px-2 py-1 rounded text-xs">حذف</button>
+                                </div>` : ''
+                            }
+                        </div>
+                    </div>
+                `;
+                videosList.appendChild(videoCard);
+            });
+        }
+
+        function showAddVideoModal() {
+            updateGradeFilters();
+            document.getElementById('addVideoModal').classList.remove('hidden');
+        }
+
+        function toggleVideoSource() {
+            const urlInput = document.getElementById('videoUrlInput');
+            const fileInput = document.getElementById('videoFileInput');
+            const selectedSource = document.querySelector('input[name="videoSource"]:checked').value;
+            
+            if (selectedSource === 'url') {
+                urlInput.classList.remove('hidden');
+                fileInput.classList.add('hidden');
+                document.getElementById('videoUrl').required = true;
+                document.getElementById('videoFile').required = false;
+            } else {
+                urlInput.classList.add('hidden');
+                fileInput.classList.remove('hidden');
+                document.getElementById('videoUrl').required = false;
+                document.getElementById('videoFile').required = true;
+            }
+        }
+
+        function addVideo(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('videoTitle').value;
+            const description = document.getElementById('videoDescription').value;
+            const subject = document.getElementById('videoSubject').value;
+            const grade = document.getElementById('videoGrade').value;
+            const selectedSource = document.querySelector('input[name="videoSource"]:checked').value;
+            
+            let url = '';
+            let isLocalFile = false;
+
+            if (selectedSource === 'url') {
+                url = document.getElementById('videoUrl').value;
+                
+                // Convert YouTube URL to embed format
+                if (url.includes('youtube.com/watch?v=')) {
+                    const videoId = url.split('v=')[1].split('&')[0];
+                    url = `https://www.youtube.com/embed/${videoId}`;
+                } else if (url.includes('youtu.be/')) {
+                    const videoId = url.split('youtu.be/')[1].split('?')[0];
+                    url = `https://www.youtube.com/embed/${videoId}`;
+                }
+            } else {
+                const fileInput = document.getElementById('videoFile');
+                const file = fileInput.files[0];
+                
+                if (file) {
+                    // Create a local URL for the video file
+                    url = URL.createObjectURL(file);
+                    isLocalFile = true;
+                }
+            }
+
+            const newVideo = {
+                id: videos.length + 1,
+                title,
+                description,
+                subject,
+                grade,
+                url,
+                isLocalFile,
+                thumbnail: ''
+            };
+
+            videos.push(newVideo);
+            loadVideos();
+            closeModal('addVideoModal');
+            
+            // Clear form
+            event.target.reset();
+            // Reset to URL option
+            document.querySelector('input[name="videoSource"][value="url"]').checked = true;
+            toggleVideoSource();
+        }
+
+        function deleteVideo(videoId) {
+            if (confirm('هل أنت متأكد من حذف هذا الفيديو؟')) {
+                videos = videos.filter(v => v.id !== videoId);
+                loadVideos();
+            }
+        }
+
+        // Settings Management
+        function loadSettings() {
+            updateGradeFilters();
+            loadUsersList();
+        }
+
+        function loadUsersList() {
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = '';
+
+            const studentUsers = users.filter(u => u.role === 'student');
+            
+            studentUsers.forEach(user => {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-lg';
+                userDiv.innerHTML = `
+                    <div>
+                        <span class="font-medium">${user.name}</span>
+                        <p class="text-sm text-gray-600">${user.grade}</p>
+                    </div>
+                    <button onclick="deleteUser(${user.id})" class="danger-badge text-white px-3 py-1 rounded text-sm">حذف</button>
+                `;
+                usersList.appendChild(userDiv);
+            });
+        }
+
+        function addUser(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('newUserName').value;
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const phone = document.getElementById('newUserPhone').value;
+            const parentPhone = document.getElementById('newParentPhone').value;
+            const grade = document.getElementById('newUserGrade').value;
+
+            // Check if username already exists
+            if (users.find(u => u.username === username)) {
+                alert('اسم المستخدم موجود بالفعل');
+                return;
+            }
+
+            const newUser = {
+                id: users.length + 1,
+                username,
+                password,
+                name,
+                role: 'student',
+                phone,
+                parentPhone,
+                grade
+            };
+
+            users.push(newUser);
+            
+            // Also add to students array
+            students.push({
+                id: newUser.id,
+                name,
+                phone,
+                parentPhone,
+                grade
+            });
+
+            loadUsersList();
+            loadStudents();
+            
+            // Clear form
+            event.target.reset();
+            alert('تم إضافة المستخدم بنجاح!');
+        }
+
+        function deleteUser(userId) {
+            if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+                users = users.filter(u => u.id !== userId);
+                students = students.filter(s => s.id !== userId);
+                loadUsersList();
+                loadStudents();
+            }
+        }
+
+        // Chatbot
+        function toggleChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.classList.toggle('hidden');
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'chat-bubble bg-blue-100 p-3 rounded-lg text-left';
+            userMessage.innerHTML = `<p class="text-sm">${message}</p>`;
+            messagesContainer.appendChild(userMessage);
+
+            // Add bot response
+            setTimeout(() => {
+                const botMessage = document.createElement('div');
+                botMessage.className = 'chat-bubble bg-gray-100 p-3 rounded-lg';
+                botMessage.innerHTML = `<p class="text-sm">${getBotResponse(message)}</p>`;
+                messagesContainer.appendChild(botMessage);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 1000);
+
+            input.value = '';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getBotResponse(message) {
+            const msg = message.toLowerCase();
+            
+            // Academic questions database
+            const academicResponses = {
+                // Math questions
+                'ما هو الجذر التربيعي': 'الجذر التربيعي لعدد هو القيمة التي إذا ضربت في نفسها تعطي العدد الأصلي. مثال: الجذر التربيعي لـ 16 هو 4.',
+                'كيف احل معادلة': 'لحل المعادلات: 1) اجمع الحدود المتشابهة 2) انقل المتغيرات لجهة والأرقام لجهة أخرى 3) قسم الطرفين على معامل المتغير.',
+                'ما هي المعادلة التربيعية': 'المعادلة التربيعية هي معادلة من الشكل ax² + bx + c = 0 حيث a ≠ 0. يمكن حلها بالتحليل أو القانون العام.',
+                'قانون فيثاغورس': 'قانون فيثاغورس: في المثلث القائم الزاوية، مربع الوتر = مجموع مربعي الضلعين الآخرين. أي: c² = a² + b²',
+                
+                // Physics questions
+                'ما هي قوانين نيوتن': 'قوانين نيوتن الثلاثة: 1) قانون القصور الذاتي 2) القوة = الكتلة × التسارع 3) لكل فعل رد فعل مساوٍ له في المقدار ومضاد له في الاتجاه.',
+                'ما هي السرعة': 'السرعة = المسافة ÷ الزمن. وحدة قياسها متر/ثانية أو كيلومتر/ساعة.',
+                'ما هو التسارع': 'التسارع = التغير في السرعة ÷ الزمن. وحدة قياسه متر/ثانية².',
+                'قانون أوم': 'قانون أوم: الجهد = التيار × المقاومة (V = I × R)',
+                'ما هي الطاقة الحركية': 'الطاقة الحركية = ½ × الكتلة × مربع السرعة (KE = ½mv²)',
+                
+                // Chemistry questions
+                'ما هو الجدول الدوري': 'الجدول الدوري ترتيب للعناصر الكيميائية حسب العدد الذري، ويظهر الخصائص الدورية للعناصر.',
+                'ما هي المولارية': 'المولارية = عدد المولات ÷ حجم المحلول باللتر. وحدة قياسها مول/لتر.',
+                'ما هو الرقم الهيدروجيني': 'الرقم الهيدروجيني (pH) يقيس حمضية أو قاعدية المحلول. المقياس من 0-14، 7 متعادل.',
+                
+                // Biology questions
+                'ما هي الخلية': 'الخلية هي الوحدة الأساسية للحياة. تحتوي على النواة والسيتوبلازم وغشاء الخلية.',
+                'ما هو التمثيل الضوئي': 'التمثيل الضوئي: العملية التي تحول النباتات فيها ضوء الشمس وثاني أكسيد الكربون والماء إلى جلوكوز وأكسجين.',
+                'ما هو الحمض النووي': 'الحمض النووي (DNA) يحمل المعلومات الوراثية في الكائنات الحية.',
+                
+                // General study tips
+                'كيف اذاكر': 'نصائح للمذاكرة: 1) ضع جدولاً زمنياً 2) اختر مكاناً هادئاً 3) خذ فترات راحة 4) راجع بانتظام 5) اشرح لنفسك بصوت عالٍ.',
+                'كيف احفظ': 'طرق الحفظ: 1) الفهم أولاً 2) التكرار المتباعد 3) استخدم الخرائط الذهنية 4) اربط المعلومات بأشياء تعرفها.',
+                'نصائح للامتحان': 'نصائح للامتحان: 1) اقرأ الأسئلة جيداً 2) ابدأ بالأسئلة السهلة 3) وزع وقتك 4) راجع إجاباتك 5) لا تترك سؤالاً فارغاً.',
+            };
+            
+            // System responses
+            const systemResponses = {
+                'مرحبا': 'مرحباً بك! أنا مساعدك التعليمي الذكي. يمكنني مساعدتك في الرياضيات والفيزياء والكيمياء والأحياء، أو أي سؤال دراسي آخر!',
+                'السلام عليكم': 'وعليكم السلام ورحمة الله وبركاته! كيف يمكنني مساعدتك اليوم؟',
+                'شكرا': 'على الرحب والسعة! هل هناك شيء آخر يمكنني مساعدتك به؟',
+                'مساعدة': 'يمكنني مساعدتك في:\n📚 الأسئلة الدراسية (رياضيات، فيزياء، كيمياء، أحياء)\n📝 نصائح المذاكرة والامتحانات\n💡 شرح المفاهيم العلمية\n🎯 استراتيجيات التعلم'
+            };
+
+            // Check academic responses first
+            for (let key in academicResponses) {
+                if (msg.includes(key)) {
+                    return academicResponses[key];
+                }
+            }
+            
+            // Check system responses
+            for (let key in systemResponses) {
+                if (msg.includes(key)) {
+                    return systemResponses[key];
+                }
+            }
+
+            // Math calculation detection
+            math_match = msg.match(/(\d+)\s*([+\-*/])\s*(\d+)/);
+            if (math_match) {
+                try {
+                    const num1 = parseInt(math_match[1]);
+                    const operator = math_match[2];
+                    const num2 = parseInt(math_match[3]);
+                    
+                    let result;
+                    if (operator === '+') {
+                        result = num1 + num2;
+                    } else if (operator === '-') {
+                        result = num1 - num2;
+                    } else if (operator === '*') {
+                        result = num1 * num2;
+                    } else if (operator === '/') {
+                        result = num2 !== 0 ? num1 / num2 : "لا يمكن القسمة على صفر";
+                    }
+                    
+                    return `نتيجة ${num1} ${operator} ${num2} = ${result}`;
+                } catch (e) {
+                    // Continue to default response
+                }
+            }
+
+            // Default response with suggestions
+            const suggestions = [
+                'جرب أن تسأل: "ما هو قانون فيثاغورس؟"',
+                'جرب أن تسأل: "كيف أحل معادلة تربيعية؟"',
+                'جرب أن تسأل: "ما هي قوانين نيوتن؟"',
+                'جرب أن تسأل: "كيف أذاكر بفعالية؟"',
+                'جرب أن تسأل: "ما هو التمثيل الضوئي؟"'
+            ];
+            
+            const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+            
+            return `عذراً، لم أفهم سؤالك تماماً. يمكنني مساعدتك في الأسئلة الدراسية والتعليمية.\n\n${randomSuggestion}\n\nأو اكتب "مساعدة" لمعرفة المزيد عما يمكنني فعله!`;
+        }
+
+        // Utility functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            // Set current date for attendance
+            document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>
